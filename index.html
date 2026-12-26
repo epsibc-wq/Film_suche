@@ -189,6 +189,14 @@ footer .credit strong{color:var(--gold)}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .card.pre{opacity:1;transform:none}
 }
+.modeswitch{position:relative;display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px;margin:0 0 14px;box-shadow:var(--shadow)}
+.modeswitch .thumb{position:absolute;top:4px;left:4px;height:calc(100% - 8px);border-radius:999px;background:linear-gradient(135deg,var(--gold),#e0a900);transition:transform .5s var(--spring),width .5s var(--spring);z-index:0;box-shadow:0 2px 12px rgba(240,180,41,.4)}
+.modeswitch .ms-btn{position:relative;z-index:1;background:none;border:0;color:var(--muted);font:inherit;font-weight:700;font-size:13.5px;padding:8px 18px;border-radius:999px;cursor:pointer;transition:color .3s}
+.modeswitch .thumb{pointer-events:none}
+.modeswitch .ms-btn:hover{color:var(--ink)}
+.modeswitch .ms-btn.active{color:#221a06}
+.kwchips-box{overflow:hidden;max-height:0;opacity:0;transform:translateY(-10px) scale(.98);transition:max-height .55s var(--ease),opacity .4s,transform .55s var(--spring);margin-top:0!important;pointer-events:none}
+.kwchips-box.open{max-height:260px;opacity:1;transform:none;margin-top:16px!important;pointer-events:auto}
 </style>
 </head>
 <body>
@@ -197,10 +205,8 @@ footer .credit strong{color:var(--gold)}
   <div class="head-in">
     <div class="brand"><span class="logo">🎬</span> <span>Film<em>Suche</em></span> <small>made by epsimc</small></div>
     <div class="head-actions">
-      <span class="modebadge" id="modeBadge" title="Datenquelle">KEYLOS</span>
       <select class="hbtn" id="region" title="Land für Streaming-Anbieter" aria-label="Land für Streaming-Anbieter"></select>
       <button class="hbtn" id="themeBtn" title="Tag- / Nacht-Modus wechseln">🌙 Nacht</button>
-      <button class="hbtn icon-btn" id="gear" title="Optionen (optionaler TMDB-Key)">⚙</button>
     </div>
   </div>
 </header>
@@ -210,12 +216,16 @@ footer .credit strong{color:var(--gold)}
     <div class="glow"></div>
     <h1 id="heroTitle"></h1>
     <p class="sub">Suche in allen existierenden Filmen — finde <b>wer sie streamt</b> und springe mit einem Klick direkt zum Anbieter. Standardmäßig <b>keylos</b> (Wikipedia + Wikidata), ohne Tracking, als eine Datei.</p>
+    <div class="modeswitch" id="modeSwitch" role="tablist" aria-label="Suchmodus wählen">
+      <span class="thumb" id="modeThumb"></span>
+      <button type="button" class="ms-btn active" data-mode="title" role="tab" aria-selected="true">Titelsuche</button>
+      <button type="button" class="ms-btn" data-mode="kw" role="tab" aria-selected="false">Stichwortsuche</button>
+    </div>
     <div class="searchbar">
       <input id="search" type="search" placeholder="Filmtitel suchen, z. B. Inception, Der Herr der Ringe, Whiplash…" autocomplete="off" spellcheck="false" aria-label="Filme suchen">
       <span class="kbd-hint"><kbd>/</kbd> fokussiert</span>
     </div>
-    <div class="chips" id="quickChips"></div>
-    <div class="chips" id="kwChips" aria-label="Stichwortsuche nach Genre"></div>
+    <div class="chips kwchips-box" id="kwChips" aria-label="Stichwortsuche nach Genre"></div>
     <div class="scrollcue"><span>scrollen</span><span class="bar"></span></div>
   </section>
 
@@ -239,29 +249,6 @@ footer .credit strong{color:var(--gold)}
   </div>
 </footer>
 
-<!-- Onboarding / Optionen (optionaler TMDB-Key) -->
-<div id="gateOv" class="overlay" hidden>
-  <div class="modal gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
-    <button id="gateClose" class="hbtn icon-btn close" title="Schließen (Esc)" aria-label="Schließen">✕</button>
-    <h2 id="gateTitle">Optionen</h2>
-    <p class="gate-sub">Standard läuft die Seite <b>keylos</b> (Wikipedia + Wikidata) — es muss nirgendwo ein Key eingetragen werden. Für <b>TMDB-Ratings + Anbieterliste (Abo/Miete/Kauf)</b> auf der Filmseite kannst du hier optional einen kostenlosen TMDB-Key hinterlegen. Der Key bleibt ausschließlich in diesem Browser (localStorage) und wird nie hochgeladen oder committet.</p>
-    <div class="keyrow">
-      <input id="keyInput" type="text" placeholder="TMDB-Key (v3) oder Read-Access-Token (v4)" autocomplete="off" spellcheck="false" aria-label="TMDB-Key">
-      <button id="keySave" class="btn primary">Übernehmen</button>
-      <button id="keyRemove" class="btn ghost" hidden>Entfernen</button>
-    </div>
-    <p id="gateErr" class="err" hidden></p>
-    <details class="keys-help">
-      <summary>Woher nehme ich einen TMDB-Key?</summary>
-      <ol class="steps">
-        <li>Kostenlosen Account auf <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">themoviedb.org</a> erstellen.</li>
-        <li>Key kopieren: <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> → „API Key (v3)" ODER „API Read Access Token (v4)".</li>
-        <li>Key oben einfügen und „Übernehmen". Ohne Key läuft alles keylos weiter.</li>
-      </ol>
-    </details>
-    <p class="gate-note">Hinweis: v3-Key ist eine kurze hex-Zahl, der v4-Token ein langer Text, der mit „eyJ" beginnt.</p>
-  </div>
-</div>
 
 <!-- Filmdetails -->
 <div id="detailOv" class="overlay" hidden>
@@ -277,7 +264,6 @@ footer .credit strong{color:var(--gold)}
       <div id="dProviders"></div>
       <div class="d-links">
         <a id="dWikiLink" class="btn" target="_blank" rel="noopener" hidden>Wikipedia-Artikel ↗</a>
-        <a id="dTmdbLink" class="btn" target="_blank" rel="noopener" hidden>Auf TheMovieDatabase ↗</a>
       </div>
     </div>
   </div>
@@ -297,16 +283,14 @@ function store(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.
 function read(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 
 /* ================= constants ================= */
-var LS_KEY='filmSuche.tmdbkey', LS_REG='filmSuche.region', LS_THEME='filmSuche.theme';
+var LS_REG='filmSuche.region', LS_THEME='filmSuche.theme';
 var WIKI='https://de.wikipedia.org/w/api.php';
 var WD='https://www.wikidata.org/w/api.php';
-var TMDB='https://api.themoviedb.org/3';
-var TIMG='https://image.tmdb.org/t/p';
 var REGIONS=[['DE','Deutschland'],['AT','Österreich'],['CH','Schweiz'],['US','USA'],['GB','Großbritannien']];
 
 /* ================= state ================= */
 var state={
-  key:read(LS_KEY)||'', region:read(LS_REG)||'DE', mode:'keyless',
+  region:read(LS_REG)||'DE', mode:'title',
   query:'', page:0, done:false, loading:false, totalHits:0, rawLast:0, detail:null
 };
 
@@ -378,7 +362,7 @@ function jget(url){
 
 /* ================= KEYLOS: Wikipedia-Suche ================= */
 function wikiSearch(q,offset){
-  return jget(WIKI+'?action=query&format=json&origin=*&generator=search&gsrnamespace=0&gsrlimit=20&gsroffset='+offset+
+  return jget(WIKI+'?action=query&format=json&origin=*&generator=search&gsrnamespace=0&gsrlimit=50&gsroffset='+offset+
     '&gsrsearch='+encodeURIComponent(q)+'&prop=pageimages|pageprops|extracts|categories&exintro=1&explaintext=1&exchars=500'+
     '&piprop=thumbnail&pithumbsize=400&ppprop=wikibase_item&cllimit=100&clshow=!hidden');
 }
@@ -392,7 +376,7 @@ function wikiImageInfo(files){
 }
 function wdEntities(ids,props){
   var uniq=Array.from(new Set(ids)); if(!uniq.length) return Promise.resolve({});
-  var chunks=[]; for(var i=0;i<uniq.length;i+=10) chunks.push(uniq.slice(i,i+10));
+  var chunks=[]; for(var i=0;i<uniq.length;i+=50) chunks.push(uniq.slice(i,i+50));
   var merged={};
   function step(k){
     if(k>=chunks.length) return Promise.resolve(merged);
@@ -421,29 +405,66 @@ function labelsOf(map){
   return out;
 }
 
-/* ================= TMDB (optional) ================= */
-function tmdb(path,params){
-  if(!state.key) return Promise.reject(new Error('no key'));
-  var qs=new URLSearchParams(params||{}); qs.set('language','de-DE');
-  var url=TMDB+path+'?'+qs.toString();
-  var headers={};
-  if(/^eyJ/.test(state.key)) headers.Authorization=String.fromCharCode(66,101,97,114,101,114,32)+state.key;
-  else url+=(url.indexOf('?')>-1?'&':'?')+'api_key='+state.key;
-  return fetch(url,{headers:headers}).then(function(r){
-    if(r.status===401){var e=new Error('401');e.is401=true;throw e;}
-    if(r.status===429){var e2=new Error('rate');e2.isRate=true;throw e2;}
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    return r.json();
+/* ================= Wikidata SPARQL (keylos, alle Filme der Welt) ================= */
+var WDQS='https://query.wikidata.org/sparql';
+function wdGenre(qid,offset){
+  var q='SELECT DISTINCT ?item WHERE { ?item wdt:P31 wd:Q11424 ; wdt:P136 wd:'+qid+' . } ORDER BY ?item LIMIT 50 OFFSET '+offset;
+  return jget(WDQS+'?query='+encodeURIComponent(q)+'&format=json').then(function(d){
+    var b=(d&&d.results&&d.results.bindings)||[];
+    return b.map(function(x){ var u=x.item&&x.item.value?String(x.item.value):''; var m=u.match(/(Q\d+)$/); return m?m[1]:null; }).filter(Boolean);
   });
 }
-function setMode(){
-  state.mode=state.key?'tmdb':'keyless';
-  $('#modeBadge').textContent=state.mode==='tmdb'?'TMDB+':'KEYLOS';
-  $('#sourceLine').innerHTML=state.mode==='tmdb'
-    ? 'Datenquelle: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">The Movie Database</a> · This product uses the TMDB API but is not endorsed or certified by TMDB.'
-    : 'Datenquelle: Wikipedia &amp; Wikidata (keylos) · Anbieter-Deep-Links: JustWatch';
+function wdSitelinksAndLabels(ids){
+  var uniq=Array.from(new Set(ids.filter(Boolean))); if(!uniq.length) return Promise.resolve({sl:{},lab:{}});
+  var chunks=[]; for(var i=0;i<uniq.length;i+=50) chunks.push(uniq.slice(i,i+50));
+  var ACC={sl:{},lab:{}};
+  function step(k){
+    if(k>=chunks.length) return Promise.resolve(ACC);
+    return Promise.all([
+      jget(WD+'?action=wbgetentities&ids='+chunks[k].join('|')+'&format=json&origin=*&props=sitelinks&sitefilter=dewiki'),
+      jget(WD+'?action=wbgetentities&ids='+chunks[k].join('|')+'&format=json&origin=*&props=labels&languages=de%7Cen')
+    ]).then(function(rs){
+      var sls=(rs[0]&&rs[0].entities)||{}; var labs=(rs[1]&&rs[1].entities)||{};
+      Object.keys(sls).forEach(function(q){ var s=sls[q].sitelinks&&sls[q].sitelinks.dewiki; if(s&&s.title) ACC.sl[q]=s.title; });
+      Object.keys(labs).forEach(function(q){ var L=labs[q].labels||{}; var l=L.de||L.en; if(l) ACC.lab[q]=(typeof l==='object'?l.value:l); });
+      return new Promise(function(res){setTimeout(res,120);}).then(function(){return step(k+1);});
+    });
+  }
+  return step(0);
 }
-setMode();
+function sparqlFilms(qids){
+  qids=Array.from(new Set(qids.filter(Boolean)));
+  if(!qids.length) return Promise.resolve([]);
+  var chunks=[]; for(var i=0;i<qids.length;i+=50) chunks.push(qids.slice(i,i+50));
+  var ACC={ents:{}};
+  function step(k){
+    if(k>=chunks.length) return Promise.resolve(ACC.ents);
+    return jget(WD+'?action=wbgetentities&ids='+chunks[k].join('|')+'&format=json&origin=*&props=claims').then(function(d){
+      var ents=(d&&d.entities)||{};
+      Object.keys(ents).forEach(function(q){ ACC.ents[q]=ents[q]; });
+      return new Promise(function(res){setTimeout(res,120);}).then(function(){return step(k+1);});
+    });
+  }
+  return step(0).then(function(ents){
+    return wdSitelinksAndLabels(qids).then(function(sl){
+      var films=qids.map(function(qid){
+        var ent=ents[qid]||null;
+        var gq=ent?claimVals(ent,'P136').slice(0,4).map(function(v){return v&&v.id;}).filter(Boolean):[];
+        var img=ent?claimVals(ent,'P18')[0]:null;
+        return {kind:'wiki',qid:qid,title:sl.sl[qid]||sl.lab[qid]||'',orig:'',year:ent?yearOf(ent):'',
+          thumb:img?('https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(img)+'?width=400'):null,
+          overview:'',ent:ent,genreQ:gq,genres:[],cast:[],raw:null};
+      }).filter(function(f){ return f.title||f.ent; });
+      var labQ=[]; films.forEach(function(f){ labQ=labQ.concat(f.genreQ); });
+      return wdEntities(labQ,'labels').then(function(lab){
+        var lm=labelsOf(lab);
+        films.forEach(function(f){ f.genres=f.genreQ.map(function(id){ return lm[id]||''; }).filter(Boolean).slice(0,3); });
+        return films;
+      });
+    });
+  });
+}
+function setMode(){ /* Modus wird über den Hebel gesetzt: state.mode 'title'|'kw' */ }
 
 /* ================= Suche ================= */
 function onQuery(){
@@ -455,24 +476,23 @@ $('#heading').textContent=state.kw?('Stichwortsuche: „'+state.kw.label+'“ �
   if(q) loadMore();
 }
 function loadMore(){
-  if(state.loading||state.done||!state.query) return;
+  if(state.loading||state.done) return;
+  if(state.mode!=='kw'&&!state.query) return;
   state.loading=true; $('#spinner').hidden=false;
   var p;
-  if(state.mode==='tmdb'){
-    p=tmdb('/search/movie',{query:state.query,page:state.page+1,include_adult:'false'}).then(function(d){
-      state.totalHits=d.total_results||0;
+  if(state.mode==='kw'&&state.kw&&state.kw.qid){
+    p=wdGenre(state.kw.qid,state.page*50).then(function(qids){
       state.page++;
-      state.done=state.page>Math.min(d.total_pages||1,500);
-      appendCards((d.results||[]).map(tmdbToFilm));
-      $('#count').textContent=state.totalHits?state.totalHits.toLocaleString('de-DE')+' Filme gefunden':'';
-    });
+      if(qids.length<50) state.done=true;
+      return sparqlFilms(qids);
+    }).then(function(films){ appendCards(films); });
   }else{
-    p=wikiSearch(state.query,state.page*20).then(function(d){
+    p=wikiSearch(state.query,state.page*50).then(function(d){
       var pages=(d.query&&d.query.pages)||{};
       var list=Object.keys(pages).map(function(k){return pages[k];}).sort(function(a,b){return (a.index||0)-(b.index||0);});
       state.rawLast=list.length;
       state.page++;
-      if(list.length<20) state.done=true;
+      if(list.length<50) state.done=true;
       state.totalHits=(d.query&&d.query.searchinfo&&d.query.searchinfo.totalhits)||state.totalHits;
       return enrichWiki(list);
     }).then(function(films){
@@ -482,18 +502,8 @@ function loadMore(){
   }
   p.then(function(){ state.loading=false; $('#spinner').hidden=true; },function(e){
     state.loading=false; $('#spinner').hidden=true;
-    if(e&&e.is401&&state.mode==='tmdb'){
-      toast('TMDB-Key ungültig (401) — zurück im Keylos-Modus.','err');
-      state.key=''; store(LS_KEY,null); setMode(); onQuery(); return;
-    }
     toast('Fehler: '+(e&&e.message?e.message:e),'err');
   });
-}
-function tmdbToFilm(m){
-  return {kind:'tmdb',id:m.id,title:m.title||m.name||'',orig:m.original_title||'',
-    year:(m.release_date||'').slice(0,4),rating:m.vote_average,
-    thumb:m.poster_path?(TIMG+'/w342'+m.poster_path):null,
-    overview:m.overview||'',genres:(m.genre_ids||[]).length?null:null,raw:m};
 }
 
 /* Wikipedia-Ergebnisse -> Film-Karten (P31-Filter, Genres, Cast, Poster) */
@@ -515,7 +525,7 @@ function enrichWiki(list){
       var f={kind:'wiki',qid:qid||null,title:p.title,year:ent?yearOf(ent):'',
         thumb:p.thumbnail?p.thumbnail.source:null,overview:p.extract||'',ent:ent||null,raw:p};
       f.genreQ=ent?claimVals(ent,'P136').slice(0,4).map(function(v){return v&&v.id;}).filter(Boolean):[];
-      f.castQ=ent?claimVals(ent,'P161').slice(0,6).map(function(v){return v&&v.id;}).filter(Boolean):[];
+      f.castQ=ent?claimVals(ent,'P161').slice(0,4).map(function(v){return v&&v.id;}).filter(Boolean):[];
       f.runtime=ent?runtimeOf(ent):0;
       films.push(f);
     });
@@ -724,17 +734,33 @@ function markKwChips(){
   });
 })();
 
-/* ================= Quick-Chips ================= */
-(function(){
-  var list=['Inception','Matrix','Whiplash','Interstellar','Der Pate','Everything Everywhere'];
-  var box=$('#quickChips');
-  list.forEach(function(t){
-    var b=document.createElement('button');
-    b.className='chip'; b.textContent=t;
-    b.addEventListener('click',function(){ $('#search').value=t; onQuery(); $('#search').focus(); });
-    box.appendChild(b);
+/* ================= Hebel: Suchmodus Titel <-> Stichwörter ================= */
+function posThumb(){
+  var act=$('#modeSwitch .ms-btn.active'); if(!act||!act.offsetWidth) return;
+  var th=$('#modeThumb'); th.style.width=act.offsetWidth+'px';
+  th.style.transform='translateX('+(act.offsetLeft-4)+'px)';
+}
+function setSearchMode(m){
+  if(state.mode===m) return;
+  state.mode=m;
+  Array.prototype.forEach.call($('#modeSwitch').querySelectorAll('.ms-btn'),function(b){
+    var on=b.getAttribute('data-mode')===m;
+    b.classList.toggle('active',on); b.setAttribute('aria-selected',on?'true':'false');
   });
-})();
+  posThumb();
+  $('#search').placeholder=m==='kw'?'Stichwort oder Chip wählen, z. B. Krimi, Traum, Held…':'Filmtitel suchen, z. B. Inception, Der Herr der Ringe, Whiplash…';
+  $('#kwChips').classList.toggle('open',m==='kw');
+  state.kw=null; markKwChips();
+  $('#search').value=''; onQuery();
+  setTimeout(function(){ $('#search').focus(); },60);
+}
+$('#modeSwitch').addEventListener('click',function(e){
+  var t=e.target; var b=t&&t.closest?t.closest('.ms-btn'):null;
+  if(b) setSearchMode(b.getAttribute('data-mode'));
+});
+window.addEventListener('resize',posThumb);
+window.addEventListener('load',posThumb);
+posThumb();
 
 /* ================= Infinite Scroll ================= */
 if('IntersectionObserver' in window){
@@ -767,10 +793,9 @@ function openDetail(f){
   Array.prototype.forEach.call($('#dGenres').children,function(s){ s.addEventListener('click',function(){ closeDetail(); kwSearch(s.getAttribute('data-kw')); }); });
   $('#dOverview').textContent=f.overview||'Für diesen Film liegt keine Beschreibung vor.';
   $('#dCast').textContent=(f.cast&&f.cast.length)?('Besetzung: '+f.cast.join(', ')):'';
-  var wl=$('#dWikiLink'), tl=$('#dTmdbLink');
-  if(f.kind==='wiki'&&f.qid){ wl.hidden=false; wl.href='https://de.wikipedia.org/wiki/'+encodeURIComponent(f.title); tl.hidden=true; }
-  else if(f.kind==='tmdb'){ tl.hidden=false; tl.href='https://www.themoviedb.org/movie/'+f.id; wl.hidden=true; }
-  else { wl.hidden=true; tl.hidden=true; }
+  var wl=$('#dWikiLink');
+  if(f.kind==='wiki'&&f.qid&&f.title){ wl.hidden=false; wl.href='https://de.wikipedia.org/wiki/'+encodeURIComponent(f.title); }
+  else { wl.hidden=true; }
   renderProviders(f);
 }
 function fmtRuntime(min){ var h=Math.floor(min/60),r=min%60; return h?(h+' Std. '+r+' Min.'):(r+' Min.'); }
@@ -780,21 +805,6 @@ function renderProviders(f){
   h.textContent='Wer streamt? — direkt zum Film beim Anbieter ('+(state.region)+')';
   box.appendChild(h);
   var g=document.createElement('div'); g.className='prov-group';
-  if(state.mode==='tmdb'&&f.kind==='tmdb'){
-    tmdb('/movie/'+f.id+'/watch/providers').then(function(d){
-      var reg=(d.results||{})[state.region];
-      g.innerHTML='';
-      if(!reg){ var p=document.createElement('p'); p.className='nodata'; p.textContent='Keine Stream-Angebote für dieses Land gefunden.'; box.appendChild(p); return; }
-      [['flatrate','Im Abo'],['rent','Zum Mieten'],['buy','Zu kaufen']].forEach(function(gr){
-        var list=reg[gr[0]]; if(!list||!list.length)return;
-        var hh=document.createElement('div'); hh.className='prov-head'; hh.textContent=gr[1];
-        var gg=document.createElement('div'); gg.className='prov-group';
-        list.forEach(function(p){ gg.appendChild(providerChip(p,f.title)); });
-        box.appendChild(hh); box.appendChild(gg);
-      });
-    },function(){ renderFallbackProviders(box,g,f.title); });
-    return;
-  }
   renderFallbackProviders(box,g,f.title);
 }
 function renderFallbackProviders(box,g,title){
@@ -838,51 +848,11 @@ function closeDetail(){
 $('#dClose').addEventListener('click',closeDetail);
 $('#detailOv').addEventListener('click',function(e){ if(e.target===this) closeDetail(); });
 
-/* ================= Gate (Optionen: optionaler TMDB-Key) ================= */
-function openGate(){
-  $('#gateErr').hidden=true;
-  $('#keyInput').value=state.key||'';
-  $('#keyRemove').hidden=!state.key;
-  $('#gateOv').hidden=false;
-  requestAnimationFrame(function(){ $('#gateOv').classList.add('open'); });
-  setTimeout(function(){ $('#keyInput').focus(); },80);
-}
-function closeGate(){
-  if($('#gateOv').hidden) return;
-  $('#gateOv').classList.remove('open');
-  setTimeout(function(){ $('#gateOv').hidden=true; },300);
-}
-$('#gear').addEventListener('click',function(){ openGate(); });
-$('#gateClose').addEventListener('click',closeGate);
-$('#gateOv').addEventListener('click',function(e){ if(e.target===this) closeGate(); });
-function saveKey(){
-  var v=$('#keyInput').value.trim();
-  if(!v){ $('#gateErr').hidden=false; $('#gateErr').textContent='Bitte Key einfügen oder „Key entfernen" nutzen.'; return; }
-  var old=state.key; state.key=v;
-  var btn=$('#keySave'); btn.disabled=true; btn.textContent='Prüfe…';
-  tmdb('/genre/movie/list').then(function(){
-    store(LS_KEY,v); btn.disabled=false; btn.textContent='Übernehmen';
-    closeGate(); toast('TMDB verbunden — Key liegt nur in diesem Browser.','ok');
-    setMode(); if(state.query) onQuery();
-  },function(e){
-    state.key=old; btn.disabled=false; btn.textContent='Übernehmen';
-    $('#gateErr').hidden=false;
-    $('#gateErr').textContent=(e&&e.is401)?'Key ungültig (401). Bitte prüfen – v3-Key ODER v4-Token, ohne Leerzeichen.':'Verbindung fehlgeschlagen: '+(e&&e.message?e.message:e);
-  });
-}
-$('#keySave').addEventListener('click',saveKey);
-$('#keyInput').addEventListener('keydown',function(e){ if(e.key==='Enter') saveKey(); });
-$('#keyRemove').addEventListener('click',function(){
-  store(LS_KEY,null); state.key=''; $('#keyInput').value=''; $('#keyRemove').hidden=true;
-  closeGate(); toast('TMDB-Key entfernt — Keylos-Modus aktiv.','ok');
-  setMode(); if(state.query) onQuery();
-});
 
 /* ================= Tastatur ================= */
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){
     if(!$('#detailOv').hidden){ closeDetail(); return; }
-    if(!$('#gateOv').hidden){ closeGate(); return; }
   }
   if(e.key==='/'&&document.activeElement!==$('#search')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){
     e.preventDefault(); $('#search').focus();
@@ -891,7 +861,7 @@ document.addEventListener('keydown',function(e){
 $('#search').addEventListener('input',debounce(function(){ if(state.kw){ state.kw=null; markKwChips(); } onQuery(); },350));
 
 /* ================= Test-Hook (für Verifikation, harmlos) ================= */
-window.__film={state:state,providerLink:providerLink,justWatchSearch:justWatchSearch,loadMore:loadMore,onQuery:onQuery,kwSearch:kwSearch,KEYWORDS:KEYWORDS};
+window.__film={state:state,providerLink:providerLink,justWatchSearch:justWatchSearch,loadMore:loadMore,onQuery:onQuery,kwSearch:kwSearch,KEYWORDS:KEYWORDS,setSearchMode:setSearchMode,wdGenre:wdGenre,sparqlFilms:sparqlFilms};
 })();
 </script>
 </body>
