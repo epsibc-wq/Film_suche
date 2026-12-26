@@ -1,29 +1,34 @@
-# 🎬 FilmSuche
+# FilmSuche — Filme suchen, Streamer finden
 
-Eine einzelne HTML-Datei: sucht in **allen derzeit existierenden Filmen** und zeigt, **wer sie streamt** – mit Direktsprung zum jeweiligen Streaminganbieter.
+**made by epsimc** · eine einzige `index.html` · kein Server, kein Tracking, keine Cookies
 
-## Sofort loslegen
-1. `index.html` doppelklicken (oder z. B. via `python3 -m http.server` serveen).
-2. Beim ersten Start den **kostenlosen TMDB-API-Key** einfügen (Anleitung unten).
-3. Suchen – fertig. Keine Server, kein Tracking, keine Cookies: alles läuft im Browser.
+## Wie es funktioniert
+- **Standard: KEYLOS-Modus** — es muss **nirgendwo ein API-Key eingetragen werden**.
+  Suche, Poster, Jahr, Genres und Besetzung kommen von **Wikipedia (de) + Wikidata**
+  (öffentliche, keylose APIs mit CORS). „Wer streamt?" erscheint als Deep-Link-Buttons
+  pro Anbieter (Netflix, Prime Video, Disney+, Apple TV+, YouTube, Google Play, Pluto TV)
+  plus **JustWatch-Link** (1 Klick zur vollständigen Anbieterliste mit echten Deep-Links,
+  landesspezifisch: DE/AT/CH/US/GB).
+- **Optional: TMDB-Modus** — über das ⚙-Zahnrad kann ein kostenloser TMDB-Key hinterlegt
+  werden; dann gibt es zusätzlich TMDB-Ratings und die Anbieterliste (Abo/Miete/Kauf)
+  direkt auf der Seite. Der Key bleibt ausschließlich im localStorage dieses Browsers
+  und wird niemals hochgeladen oder committet. Ohne Key läuft allesnormal im Keylos-Modus.
+- **Tag-/Nacht-Modus** mit Umschalter oben rechts (wird gemerkt; initial folgt der System-Einstellung).
+- **3D & Scroll:** Poster-Karten kippen in 3D beim Hover, bauen sich beim Scrollen
+  gestaffelt zusammen (Tesla-artig), Hero-Titel montiert sich beim Laden, Hero parallaxt
+  beim Scrollen. `prefers-reduced-motion` wird respektiert.
 
-## API-Key holen (kostenlos, ~2 Minuten)
-1. Kostenlosen Account auf [themoviedb.org](https://www.themoviedb.org/) erstellen.
-2. [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api) öffnen und kopieren, was du brauchst: „API Key (v3)" (kurze hex-Zahl) **oder** „API Read Access Token (v4)" (langer Text, beginnt mit `eyJ`).
-3. In die App einfügen → „Verbinden". Der Key bleibt **nur lokal im Browser** (localStorage) und wird niemals hochgeladen oder committet.
+## Anbieter-Deep-Links (verifiziert 2026-12)
+| Anbieter | Deep-Link |
+|---|---|
+| Netflix | netflix.com/search?q=… |
+| Prime Video | primevideo.com/search/ref=atv_nb_sr?phrase=… |
+| YouTube / Google Play / Apple TV+ / Pluto TV | eigene Such-URLs |
+| Disney+, Paramount+, MagentaTV, WOW & Co | **JustWatch** (deren Such-URLs sind 404) |
 
-## Features
-- **Suche** in der kompletten TMDB-Datenbank (deutsche Titel & Beschreibungen), Infinite Scroll, Trending-Startseite
-- **Wer streamt?** pro Land (Deutschland, Österreich, Schweiz, USA, Großbritannien), gruppiert in *Im Abo / Zum Mieten / Zu kaufen*
-- **Direktlinks zum Film beim Anbieter:** Netflix, Prime Video, YouTube, Google Play Movies, Apple TV, Pluto TV haben eigene Such-Deep-Links; Disney+, Paramount+, MagentaTV, WOW, Sky & Co. laufen über den landesspezifischen JustWatch-Suchlink (JustWatch zeigt den Film mit echten Anbieter-Deep-Links)
-- Dunkles Cinema-Design, mobil tauglich, funktioniert per Doppelklick offline-ish (nur die API-Antworten brauchen Internet)
+## Nutzung
+`index.html` einfach im Browser öffnen (Doppelklick) — oder statisch hosten
+(GitHub Pages, Cloudflare Pages, any static host). Keine Build-Schritte.
 
 ## Datenquellen
-- [The Movie Database (TMDB)](https://www.themoviedb.org/): Suche, Metadaten, Anbieter-Verfügbarkeit. This product uses the TMDB API but is not endorsed or certified by TMDB.
-- JustWatch: Deep-Links für Anbieter ohne öffentliche Such-URL.
-
-## Öffentlich hosten?
-Kein Problem: Die Seite enthält keinen Key. Jeder Besucher trägt seinen eigenen (kostenlosen) TMDB-Key ein; er liegt dann nur in dessen Browser.
-
----
-made by epsimc
+Wikipedia/Wikidata (keylos) · optional The Movie Database (TMDB) · Anbieter-Verfügbarkeit über JustWatch-Deep-Links.
