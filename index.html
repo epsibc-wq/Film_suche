@@ -133,6 +133,11 @@ kbd{background:var(--card2);border:1px solid var(--line);border-bottom-width:2px
 .btn.ghost{background:transparent}
 .btn:disabled{opacity:.55;cursor:default}
 .gate-note{color:var(--muted);font-size:12.5px;margin:14px 0 0}
+.keyrow{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.keyrow input{flex:1;min-width:200px}
+details.keys-help{margin-top:14px}
+details.keys-help summary{cursor:pointer;color:var(--gold);font-weight:600;font-size:13.5px}
+details.keys-help .steps{margin-top:10px}
 .close{position:absolute;top:14px;right:14px;z-index:5}
 .d-hero{position:relative;background:var(--card2);border-radius:18px 18px 0 0;overflow:hidden;min-height:120px}
 .d-hero img{width:100%;aspect-ratio:16/7;object-fit:cover;display:block}
@@ -229,21 +234,24 @@ footer .credit strong{color:var(--gold)}
 <!-- Onboarding / Optionen (optionaler TMDB-Key) -->
 <div id="gateOv" class="overlay" hidden>
   <div class="modal gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
-    <h2 id="gateTitle">🎬 FilmSuche</h2>
-    <p class="gate-sub" id="gateSub">Die Seite funktioniert <b>ohne Key</b> (Wikipedia + Wikidata). Optional kannst du hier einen kostenlosen <b>TMDB-Key</b> hinterlegen — dann gibt es zusätzlich TMDB-Ratings und die Anbieterliste (Abo/Miete/Kauf) direkt auf der Seite. Der Key bleibt ausschließlich in diesem Browser (localStorage) und wird nie hochgeladen.</p>
-    <ol class="steps" id="gateSteps" hidden>
-      <li>Kostenlosen Account auf <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">themoviedb.org</a> erstellen.</li>
-      <li>Key kopieren: <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> → „API Key (v3)" ODER „API Read Access Token (v4)".</li>
-      <li>Key unten einfügen und übernehmen – fertig.</li>
-    </ol>
-    <input id="keyInput" type="text" placeholder="TMDB-Key (optional – leer lassen = Keylos-Modus)" autocomplete="off" spellcheck="false">
-    <p id="gateErr" class="err" hidden></p>
-    <div class="gate-actions">
+    <button id="gateClose" class="hbtn icon-btn close" title="Schließen (Esc)" aria-label="Schließen">✕</button>
+    <h2 id="gateTitle">Optionen</h2>
+    <p class="gate-sub">Standard läuft die Seite <b>keylos</b> (Wikipedia + Wikidata) — es muss nirgendwo ein Key eingetragen werden. Für <b>TMDB-Ratings + Anbieterliste (Abo/Miete/Kauf)</b> auf der Filmseite kannst du hier optional einen kostenlosen TMDB-Key hinterlegen. Der Key bleibt ausschließlich in diesem Browser (localStorage) und wird nie hochgeladen oder committet.</p>
+    <div class="keyrow">
+      <input id="keyInput" type="text" placeholder="TMDB-Key (v3) oder Read-Access-Token (v4)" autocomplete="off" spellcheck="false" aria-label="TMDB-Key">
       <button id="keySave" class="btn primary">Übernehmen</button>
-      <button id="keyRemove" class="btn ghost" hidden>Key entfernen</button>
-      <button id="gateClose" class="btn ghost">Schließen</button>
+      <button id="keyRemove" class="btn ghost" hidden>Entfernen</button>
     </div>
-    <p class="gate-note">Beides funktioniert: v3-Key ist eine kurze hex-Zahl, der v4-Token ein langer Text, der mit „eyJ" beginnt.</p>
+    <p id="gateErr" class="err" hidden></p>
+    <details class="keys-help">
+      <summary>Woher nehme ich einen TMDB-Key?</summary>
+      <ol class="steps">
+        <li>Kostenlosen Account auf <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">themoviedb.org</a> erstellen.</li>
+        <li>Key kopieren: <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> → „API Key (v3)" ODER „API Read Access Token (v4)".</li>
+        <li>Key oben einfügen und „Übernehmen". Ohne Key läuft alles keylos weiter.</li>
+      </ol>
+    </details>
+    <p class="gate-note">Hinweis: v3-Key ist eine kurze hex-Zahl, der v4-Token ein langer Text, der mit „eyJ" beginnt.</p>
   </div>
 </div>
 
@@ -757,18 +765,20 @@ $('#dClose').addEventListener('click',closeDetail);
 $('#detailOv').addEventListener('click',function(e){ if(e.target===this) closeDetail(); });
 
 /* ================= Gate (Optionen: optionaler TMDB-Key) ================= */
-function openGate(withKey){
+function openGate(){
   $('#gateErr').hidden=true;
   $('#keyInput').value=state.key||'';
-  $('#gateSteps').hidden=!!withKey;
-  $('#gateTitle').textContent=withKey?'TMDB-Key verwalten':'🎬 FilmSuche — Optionen';
-  $('#keyRemove').hidden=!withKey;
+  $('#keyRemove').hidden=!state.key;
   $('#gateOv').hidden=false;
-  requestAnimationFrame(function(){ $('#detailOv').classList; });
-  setTimeout(function(){ $('#keyInput').focus(); },60);
+  requestAnimationFrame(function(){ $('#gateOv').classList.add('open'); });
+  setTimeout(function(){ $('#keyInput').focus(); },80);
 }
-function closeGate(){ $('#gateOv').hidden=true; }
-$('#gear').addEventListener('click',function(){ openGate(!!state.key); });
+function closeGate(){
+  if($('#gateOv').hidden) return;
+  $('#gateOv').classList.remove('open');
+  setTimeout(function(){ $('#gateOv').hidden=true; },300);
+}
+$('#gear').addEventListener('click',function(){ openGate(); });
 $('#gateClose').addEventListener('click',closeGate);
 $('#gateOv').addEventListener('click',function(e){ if(e.target===this) closeGate(); });
 function saveKey(){
