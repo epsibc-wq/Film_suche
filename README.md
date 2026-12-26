@@ -32,3 +32,8 @@
 
 ## Datenquellen
 Wikipedia/Wikidata (keylos) · optional The Movie Database (TMDB) · Anbieter-Verfügbarkeit über JustWatch-Deep-Links.
+
+## Stichwortsuche (Genre-Chips)
+- Unter der Suche: 12 Genre-Chips (Action, Komödie, Drama, Science-Fiction, Horror, Thriller, Liebesfilm, Animation, Krimi, Krieg, Western, Fantasy). Klick startet eine Stichwortsuche über alle existierenden Filme; erneut klicken schaltet aus.
+- Technik: keylos über Wikipedia-Volltextsuche (Cirrus-OR-Synonyme) + clientseitigem Wikidata-P136-Genre-Filter; Genre-Tags auf Karten und im Detail-Modal sind ebenfalls klickbar.
+- Hinweis: Sehr schnelle aufeinanderfolgende Suchen können beim öffentlichen Wikipedia-API-Rate-Limit (429) kurz leer laufen — ein erneuter Klick nach wenigen Sekunden liefert dann.
